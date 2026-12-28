@@ -1,10 +1,12 @@
 # Snowman Party ⛄
 
-A cute animated winter web app. Build snowmen, call their names, and count down to the New Year together.
+**Build snowmen, call them by name, and count down to New Year together.** It all runs in your browser, from a single HTML file with no libraries.
 
-**[Play it here](https://msr-07.github.io/snowman-party/)** on a laptop or phone. There is nothing to install.
+### [▶ Play it now](https://msr-07.github.io/snowman-party/)
 
-![Six snowmen in party hats on a snowy night, with colorful lights on the pine trees](screenshot.jpg)
+Works on laptops and phones. There is nothing to install.
+
+[![A new snowman rolls together, two snowmen shake hands, then the countdown ends in fireworks](demo.webp)](https://msr-07.github.io/snowman-party/)
 
 ## What you can do
 
@@ -24,13 +26,21 @@ The countdown always runs to the next January 1 in your own time zone. On Decemb
 
 To see it early, open the settings button at the top right and choose **Preview last 15 seconds**.
 
+![Six snowmen in party hats on a snowy night, with colorful lights on the pine trees](screenshot.jpg)
+
 ## Run it on your computer
 
 Download `index.html` and double-click it. It works without the internet, although voice calling may need a connection in some browsers.
 
 ## How it is made
 
-One file of plain HTML, CSS and JavaScript, with no libraries and no build step. Everything you see is drawn with code on canvas.
+One file of plain HTML, CSS and JavaScript, with no libraries and no build step. Everything you see is drawn with code on canvas, and the bells and fireworks are made with code too, so there are no image or sound files in the app.
 
 - Your snowmen are saved in your own browser (localStorage). Everyone who opens the link starts their own party.
 - The app respects the "reduce motion" setting on your device.
+
+## Join in
+
+Found a bug, or have an idea for a new hat or dance? [Open an issue](https://github.com/MSR-07/snowman-party/issues).
+
+If it made you smile, a ⭐ helps other people find it.
