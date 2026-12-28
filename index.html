@@ -24,8 +24,8 @@
     font: 500 16px/1.35 var(--font);
     -webkit-text-size-adjust: 100%;
   }
-  #app { position: fixed; inset: 0; overflow: hidden; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+  canvas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; display: block; }
   .sr {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip-path: inset(50%); white-space: nowrap;
@@ -108,13 +108,13 @@
 
   /* building by hand: takes the dock's place without changing its height */
   #dock.crafting > form { visibility: hidden; }
-  #craft { position: absolute; inset: 0; padding: 0 16px; display: flex; align-items: center; gap: 10px; }
+  #craft { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 0 16px; display: flex; align-items: center; gap: 10px; }
   #craftHint { flex: 1; margin: 0; font-size: 18px; font-weight: 600; text-align: center; text-wrap: balance; }
   #craftForm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
   #dock #craftForm label.sr { position: absolute; }
   .looks { display: flex; margin: 0; padding: 4px; gap: 2px; border: 0; border-radius: 14px; background: #0f1839; }
   .looks label, #dock .looks label, dialog .looks label { position: relative; flex: 1; margin: 0; width: auto; height: auto; clip-path: none; overflow: visible; font-size: 15px; color: var(--snow); cursor: pointer; }
-  .looks input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .looks input { position: absolute; opacity: 0; top: 0; right: 0; bottom: 0; left: 0; margin: 0; cursor: pointer; }
   .looks span { display: grid; place-items: center; height: 36px; padding: 0 12px; border-radius: 10px; }
   .looks input:checked + span { background: #ffd166; color: var(--ink); font-weight: 700; }
   .looks input:focus-visible + span { outline: 3px solid #fff; outline-offset: 1px; }
@@ -134,7 +134,7 @@
   #toast.show { opacity: 1; visibility: visible; }
 
   /* invisible, focusable click targets sitting on the snowmen */
-  #hits { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  #hits { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; pointer-events: none; }
   .hit {
     position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 28px;
     background: transparent; pointer-events: auto;
@@ -142,13 +142,13 @@
 
   /* big messages */
   #big, #headline {
-    position: absolute; z-index: 4; inset: 0; display: grid; place-items: center;
+    position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
     text-align: center; pointer-events: none; font-weight: 800; color: #fff6dc;
     -webkit-text-stroke: .07em var(--night); paint-order: stroke fill;
     text-shadow: 0 .04em .2em rgba(11, 20, 55, .55);
   }
   #big { font-size: min(46vw, 46vh, 340px); line-height: 1; font-variant-numeric: tabular-nums; }
-  #headline { inset: 0 0 auto; line-height: 1.04; opacity: 0; transition: opacity .8s; }
+  #headline { top: 0; right: 0; bottom: auto; left: 0; line-height: 1.04; opacity: 0; transition: opacity .8s; }
   #headline.show { opacity: 1; }
   #headline span { display: block; }
   #headline .yr { color: #ffd166; font-size: 1.3em; }
@@ -159,6 +159,8 @@
     background: var(--panel); border: 1px solid var(--panel-line); border-radius: 24px;
     box-shadow: 0 20px 60px rgba(5, 10, 32, .6);
   }
+  dialog:not([open]) { display: none; }
+  dialog.plain { position: fixed; z-index: 9; top: 50%; left: 50%; margin: 0; transform: translate(-50%, -50%); box-shadow: 0 0 0 200vmax rgba(7, 12, 36, .55); }
   dialog::backdrop { background: rgba(7, 12, 36, .55); }
   dialog h2 { margin: 0 44px 14px 0; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
   dialog label { display: block; margin: 0 0 4px 4px; font-size: 14px; color: var(--ice); }
@@ -254,7 +256,7 @@
       <label for="callIn">Call a name, two names, or everyone</label>
       <div class="row">
         <input id="callIn" type="text" maxlength="120" placeholder="Call a name" spellcheck="false" enterkeyhint="go">
-        <button id="mic" class="round" type="button" aria-label="Call with your voice" aria-pressed="false" hidden>
+        <button id="mic" class="round" type="button" aria-label="Call with your voice" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
         </button>
         <button class="btn" type="submit">Call</button>
@@ -387,11 +389,11 @@ function cleanName(raw) {
 }
 const key = s => cleanCall(s).toLowerCase();
 function cleanCall(s) { return String(s).normalize('NFC').replace(/[\u200b\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); }
-const looseKey = s => key(s).replace(/[.,!?;:'"’“”]/g, '').replace(/\s+/g, ' ').trim();
+const looseKey = s => key(s).replace(/[.,!?;:'"’“”。，！？、；：]/g, '').replace(/\s+/g, ' ').trim();
 
 function nameProblem(name, exceptId) {
   if (!name || !/[\p{L}\p{N}\p{S}\p{P}]/u.test(name)) return 'Please type a name first.';
-  if (/^every ?(one|body)$/.test(looseKey(name))) return '“Everyone” calls the whole party, so please pick another name.';
+  if (EVERYONE.test(looseKey(name))) return '“Everyone” calls the whole party, so please pick another name.';
   if (snowmen.some(s => s.id !== exceptId && key(s.name) === key(name))) return `${name} is already here. Please pick another name.`;
   return '';
 }
@@ -448,6 +450,7 @@ function makeSnowman(name, look) {
 // the look buttons follow the name until someone picks a look themselves
 const chosenLook = group => (document.querySelector(`input[name="${group}"]:checked`) || {}).value || 'classic';
 const showLook = (group, look) => { document.querySelector(`input[name="${group}"][value="${look}"]`).checked = true; };
+const EVERYONE = /^(every ?(one|body)|大家|所有人|每个人|全部人|各位)(好)?$/;
 const labelHit = s => s.btn.setAttribute('aria-label', `${s.name}: rename or remove`);
 
 /* ───────────────────────── clock & New Year phases ───────────────────────── */
@@ -1508,6 +1511,13 @@ function removeSnowman(s) {
   say(`Bye-bye, ${s.name}!`, 3);
 }
 
+// some older in-app browsers have no <dialog>
+if (!$('edit').showModal) {
+  $('edit').classList.add('plain');
+  $('edit').showModal = () => $('edit').setAttribute('open', '');
+  $('edit').close = () => $('edit').removeAttribute('open');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('edit').close(); });
+}
 let editing = null, editLookAuto = true;
 $('editIn').addEventListener('input', () => { if (editLookAuto) showLook('editLook', lookFor(cleanName($('editIn').value))); });
 document.querySelectorAll('input[name="editLook"]').forEach(r => r.addEventListener('change', () => { editLookAuto = false; }));
@@ -1743,6 +1753,7 @@ window.addEventListener('pointerdown', e => {
     }
   }
 });
+document.addEventListener('touchmove', e => { if (craft && craft.ball && !onUi(e)) e.preventDefault(); }, { passive: false });
 const letGo = e => {
   if (!craft || !e.isPrimary) return;
   craft.down = false;
@@ -1834,9 +1845,9 @@ function understand(raw, fuzzy = false) {
   if (!looseKey(text) && !findByName(text)) return { type: 'empty' };
   const one = findByName(text, fuzzy);
   if (one) return { type: 'names', found: [one], missing: [] };
-  if (/^every ?(one|body)$/.test(looseKey(text))) return { type: 'everyone' };
+  if (EVERYONE.test(looseKey(text))) return { type: 'everyone' };
   // two names, trying every joining word in case a name itself contains "and"
-  const joiner = /\s+and\s+|\s*[&+,]\s*(?:and\s+)?/gi;
+  const joiner = /\s+and\s+|\s*[&+,，、]\s*(?:and\s+)?|\s*[和跟与]\s*/gi;
   for (const m of text.matchAll(joiner)) {
     const a = findByName(text.slice(0, m.index), fuzzy), b = findByName(text.slice(m.index + m[0].length), fuzzy);
     if (a && b) return { type: 'names', found: a === b ? [a] : [a, b], missing: [] };
@@ -1876,57 +1887,112 @@ $('callForm').addEventListener('submit', e => {
   if (ok && coarse.matches) $('callIn').blur(); else $('callIn').select();
 });
 
-/* ───────────────────────── microphone (optional) ───────────────────────── */
+/* ───────────────────────── voice ─────────────────────────
+   Two ways, because no single one works everywhere:
+   1. the browser's own speech recognition, where it exists and answers (Chrome, Safari);
+   2. voice typing from the keyboard (WeChat, Baidu, and whenever 1 fails). The app watches
+      the box and calls the name by itself, so nobody needs to press Call. */
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (Speech) {
-  const mic = $('mic');
-  let rec = null;
-  mic.hidden = false;
-  const stop = () => { rec = null; mic.setAttribute('aria-pressed', 'false'); $('callIn').placeholder = 'Call a name'; };
-  // the browser only says "not allowed", so find out who is blocking and how to fix it
-  const explainBlock = async retried => {
-    let problem = null, state = '';
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.getTracks().forEach(t => t.stop());
-    } catch (err) { problem = err || {}; }
-    if (!problem) {
-      if (!retried) { if (!rec && !craft) listen(true); return; }   // allowed just now: carry on listening
-      say('This browser won’t allow voice calling here. Try Chrome or Safari, or type a name.', 9);
-      return;
-    }
-    try { state = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (err) { /* not every browser can tell */ }
-    say(problem.name === 'NotFoundError' ? 'No microphone was found. Plug one in, or type a name.'
-      : /system/i.test(problem.message || '') ? 'Your computer is blocking the microphone for this browser. Allow it in your system’s privacy settings, then restart the browser.'
-      : state === 'prompt' ? 'Click the microphone again and choose “Allow” when the browser asks.'
-      : 'The microphone is blocked for this page. Click the icon beside the web address, allow Microphone, then reload.', 9);
-  };
-  const listen = retried => {
-    const r = rec = new Speech();
-    r.lang = /^en/i.test(navigator.language) ? navigator.language : 'en-US';
-    r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
-    r.onresult = e => {
-      const heard = Array.from(e.results[0], a => a.transcript);
-      const orders = heard.map(h => understand(h)).concat(heard.map(h => understand(h, true)));
-      let i = orders.findIndex(o => o.type === 'everyone' || (o.type === 'names' && !o.missing.length));
-      if (i < 0) i = 0;
-      $('callIn').value = cleanCall(heard[i % heard.length]);
-      act(orders[i]);
-    };
-    r.onerror = e => {
-      if (e.error === 'aborted') return;
-      if (e.error === 'not-allowed') { explainBlock(retried === true); return; }
-      say(e.error === 'service-not-allowed' ? 'Voice calling is turned off on this device. On Apple devices, turn on Siri or Dictation, or type a name.'
-        : e.error === 'network' ? 'Voice calling needs an internet connection. You can still type a name.'
-        : e.error === 'no-speech' ? 'I didn’t hear a name. Try again, or type it.'
-        : 'The microphone isn’t working right now. You can still type a name.');
-    };
-    r.onend = () => { if (rec === r) stop(); };
-    try { r.start(); mic.setAttribute('aria-pressed', 'true'); $('callIn').placeholder = 'Listening…'; }
-    catch (err) { stop(); say('The microphone isn’t working right now. You can still type a name.'); }
-  };
-  mic.addEventListener('click', () => { if (rec) rec.stop(); else listen(); });
+const agent = navigator.userAgent;
+// these in-app browsers may offer the feature by name, but have no service behind it
+const inApp = /MicroMessenger|WeChat|baidu|BIDU|QQ\/|MQQBrowser|Weibo|AliApp/i.test(agent);
+const isApple = /Mac|iPhone|iPad/.test(agent), isPhone = /Android|iPhone|iPad|Mobile/i.test(agent) || (coarse.matches && navigator.maxTouchPoints > 1);
+const mic = $('mic');
+let rec = null, dictating = false, dictateTimer = 0, useKeyboard = !Speech || inApp;
+
+const keyboardTip = () => isPhone ? 'Tap the microphone on your keyboard and say a name.'
+  : isApple ? 'In the menu bar choose Edit, then Start Dictation, and say a name.'
+  : /Windows/.test(agent) ? 'Press Windows + H and say a name.' : 'Use your keyboard’s voice typing and say a name.';
+
+function startDictation(why) {
+  dictating = true;
+  $('callIn').value = ''; $('callIn').placeholder = 'Say a name…';
+  mic.setAttribute('aria-pressed', 'true');
+  $('callIn').focus({ preventScroll: true });
+  // a phone only opens its keyboard on a direct tap, so point to the box after a failed try
+  say((why ? why + ' ' : '') + (why && isPhone ? 'Tap the “Call a name” box, then the microphone on your keyboard, and say a name.' : keyboardTip()), 10);
 }
+function stopDictation() {
+  if (!dictating) return;
+  dictating = false; clearTimeout(dictateTimer);
+  mic.setAttribute('aria-pressed', 'false'); $('callIn').placeholder = 'Call a name';
+}
+function heardTyping() {
+  if (!dictating) return;
+  clearTimeout(dictateTimer);
+  // wait for a short silence, so "Ali and Sara" is not cut off after "Ali"
+  dictateTimer = setTimeout(() => {
+    const text = $('callIn').value;
+    if (!looseKey(text)) return;
+    let order = understand(text);
+    if (order.type === 'names' && order.missing.length) order = understand(text, true);
+    if (order.type === 'names' && order.missing.length && /\s(and|&)?\s*$/i.test(text)) return;
+    act(order);
+    $('callIn').select();
+  }, 1300);
+}
+$('callIn').addEventListener('input', heardTyping);
+$('callIn').addEventListener('compositionend', heardTyping);
+$('callForm').addEventListener('submit', stopDictation);
+
+// the browser only says "not allowed", so find out who is blocking and how to fix it
+async function explainBlock(retried) {
+  let problem = null, state = '';
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+  } catch (err) { problem = err || {}; }
+  if (craft || rec) return;
+  if (!problem) {
+    if (!retried) { listen(true); return; }          // allowed just now: carry on listening
+    useKeyboard = true; startDictation('Voice calling isn’t available in this browser.');
+    return;
+  }
+  try { state = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (err) { /* not every browser can tell */ }
+  if (problem.name === 'NotFoundError') say('No microphone was found. Plug one in, or type a name.', 9);
+  else if (/system/i.test(problem.message || '')) say('Your computer is blocking the microphone for this browser. Allow it in your system’s privacy settings, then restart the browser.', 10);
+  else if (state === 'prompt') say('Click the microphone again and choose “Allow” when the browser asks.', 9);
+  else { useKeyboard = true; startDictation('The microphone is blocked for this page.'); }
+}
+
+function listen(retried) {
+  const r = rec = new Speech();
+  let settled = false, alive = false;
+  const finish = () => { settled = true; clearTimeout(silent); if (rec === r) { rec = null; mic.setAttribute('aria-pressed', 'false'); $('callIn').placeholder = 'Call a name'; } };
+  const giveUp = why => { finish(); try { r.abort(); } catch (err) { /* already stopped */ } useKeyboard = true; startDictation(why); };
+  // some browsers accept the request and then never answer
+  const noAnswer = () => { if (!settled) giveUp('Voice calling isn’t answering in this browser.'); };
+  let silent = setTimeout(() => { if (alive) silent = setTimeout(noAnswer, 9000); else noAnswer(); }, 6000);
+  const named = snowmen.some(s => /[^\u0000-\u024f]/.test(s.name));
+  r.lang = /^en/i.test(navigator.language) || named ? navigator.language : 'en-US';
+  r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
+  r.onaudiostart = () => { alive = true; };
+  r.onresult = e => {
+    if (settled) return;
+    alive = true;
+    const heard = Array.from(e.results[0], a => a.transcript);
+    const orders = heard.map(h => understand(h)).concat(heard.map(h => understand(h, true)));
+    let i = orders.findIndex(o => o.type === 'everyone' || (o.type === 'names' && !o.missing.length));
+    if (i < 0) i = 0;
+    $('callIn').value = cleanCall(heard[i % heard.length]);
+    act(orders[i]);
+  };
+  r.onerror = e => {
+    if (settled || e.error === 'aborted') return;
+    if (e.error === 'no-speech') { say('I didn’t hear a name. Try again, or type it.'); return; }
+    if (e.error === 'not-allowed') { finish(); explainBlock(retried === true); return; }
+    if (e.error === 'audio-capture') { finish(); say('No microphone was found. Plug one in, or type a name.', 9); return; }
+    giveUp(e.error === 'network' ? 'This browser can’t reach its voice service.' : 'Voice calling isn’t available in this browser.');
+  };
+  r.onend = finish;
+  try { r.start(); mic.setAttribute('aria-pressed', 'true'); $('callIn').placeholder = 'Listening…'; }
+  catch (err) { giveUp('Voice calling isn’t available in this browser.'); }
+}
+mic.addEventListener('click', () => {
+  if (rec) { rec.stop(); return; }
+  if (dictating) { stopDictation(); hush(); return; }
+  if (useKeyboard) startDictation(); else listen();
+});
 
 /* ───────────────────────── settings menu ───────────────────────── */
 function toggleMenu(open) { $('menu').hidden = !open; $('gear').setAttribute('aria-expanded', String(open)); }

@@ -12,7 +12,7 @@ A cute animated winter web app. Build snowmen, call their names, and count down 
 - **Roll one by hand:** move your mouse or finger over the snow to grow each ball, then drag and stack them. The snowman asks for its name when it is finished.
 - **Choose a look:** the app guesses Man, Woman or Classic from the name, and you can always change it.
 - **Call a name:** the snowman jumps, waves and says hi. Type two names, like "Ali and Sara", and they shake hands. Type "Everyone" and they all wave.
-- **Use your voice:** the microphone button appears in browsers that support it.
+- **Use your voice:** press the microphone button and say a name. Where the browser has no speech service, as in WeChat and Baidu, use the microphone on your keyboard and the app calls the name for you.
 - **Rename or remove:** click any snowman.
 
 There is room for 8 snowmen.
