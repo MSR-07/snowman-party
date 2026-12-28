@@ -13,13 +13,14 @@ A cute animated winter web app. Build snowmen, call their names, and count down 
 - **Choose a look:** the app guesses Man, Woman or Classic from the name, and you can always change it.
 - **Call a name:** the snowman jumps, waves and says hi. Type two names, like "Ali and Sara", and they shake hands. Type "Everyone" and they all wave.
 - **Use your voice:** press the microphone button and say a name. Where the browser has no speech service, as in WeChat and Baidu, use the microphone on your keyboard and the app calls the name for you.
+- **They talk back:** a snowman you call says "Hi, I'm Ali!" out loud, using your device's own voices. Turn all sounds off in the settings button.
 - **Rename or remove:** click any snowman.
 
 There is room for 8 snowmen.
 
 ## New Year
 
-The countdown always runs to the next January 1 in your own time zone. On December 31 the trees light up and the snowmen put on party hats. Midnight brings fireworks and confetti, and the party lasts all through January 1. The fireworks have sound, which you can turn off in the settings button.
+The countdown always runs to the next January 1 in your own time zone. On December 31 the trees light up and the snowmen put on party hats. Midnight brings fireworks and confetti, and the party lasts all through January 1. Bells count down the last ten seconds, and the fireworks whistle, boom and crackle.
 
 To see it early, open the settings button at the top right and choose **Preview last 15 seconds**.
 
