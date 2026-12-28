@@ -1,12 +1,12 @@
 # Snowman Party ⛄
 
-**Build snowmen, call them by name, and count down to New Year together.** It all runs in your browser, from a single HTML file with no libraries.
+**Build snowmen, call them by name, and count down to New Year together.** It all runs in your browser, with plain HTML, CSS and JavaScript and no libraries.
 
 ### [▶ Play it now](https://msr-07.github.io/snowman-party/)
 
 Works on laptops and phones. There is nothing to install.
 
-[![A new snowman rolls together, two snowmen shake hands, then the countdown ends in fireworks](demo.webp)](https://msr-07.github.io/snowman-party/)
+[![A new snowman rolls together, two snowmen shake hands, then the countdown ends in fireworks](public/demo.webp)](https://msr-07.github.io/snowman-party/)
 
 ## What you can do
 
@@ -26,15 +26,37 @@ The countdown always runs to the next January 1 in your own time zone. On Decemb
 
 To see it early, open the settings button at the top right and choose **Preview last 15 seconds**.
 
-![Six snowmen in party hats on a snowy night, with colorful lights on the pine trees](screenshot.jpg)
+![Six snowmen in party hats on a snowy night, with colorful lights on the pine trees](public/screenshot.jpg)
 
 ## Run it on your computer
 
-Download `index.html` and double-click it. It works without the internet, although voice calling may need a connection in some browsers.
+1. Click the green **Code** button, then **Download ZIP**, and unzip it.
+2. Double-click `index.html`.
+
+Keep the `src` folder next to `index.html`. It works without the internet, although voice calling may need a connection in some browsers.
+
+## Project structure
+
+```text
+snowman-party/
+├── index.html              the page
+├── public/                 pictures for this README and link previews
+└── src/
+    ├── app/                start-up, animation loop and global styles
+    ├── components/
+    │   ├── scene/          sky, trees, snow, fireworks and layout
+    │   ├── snowman/        how a snowman moves and is drawn
+    │   └── ui/             forms, hand-building, calling, voice, settings
+    ├── lib/                names, looks, saving and the New Year clock
+    │   └── audio/          bells, fireworks and snowman voices
+    └── styles/             CSS for each part of the page
+```
+
+The scripts are listed in order at the bottom of `index.html`. If you add a file, add it there too.
 
 ## How it is made
 
-One file of plain HTML, CSS and JavaScript, with no libraries and no build step. Everything you see is drawn with code on canvas, and the bells and fireworks are made with code too, so there are no image or sound files in the app.
+Plain HTML, CSS and JavaScript, with no libraries and no build step. Everything you see is drawn with code on canvas, and the bells and fireworks are made with code too, so the app loads no image or sound files.
 
 - Your snowmen are saved in your own browser (localStorage). Everyone who opens the link starts their own party.
 - The app respects the "reduce motion" setting on your device.

@@ -1,0 +1,19 @@
+/* invisible, focusable click targets sitting on the snowmen */
+#hits { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; pointer-events: none; }
+.hit {
+  position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 28px;
+  background: transparent; pointer-events: auto;
+}
+
+/* big messages */
+#big, #headline {
+  position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center;
+  text-align: center; pointer-events: none; font-weight: 800; color: #fff6dc;
+  -webkit-text-stroke: .07em var(--night); paint-order: stroke fill;
+  text-shadow: 0 .04em .2em rgba(11, 20, 55, .55);
+}
+#big { font-size: min(46vw, 46vh, 340px); line-height: 1; font-variant-numeric: tabular-nums; }
+#headline { top: 0; right: 0; bottom: auto; left: 0; line-height: 1.04; opacity: 0; transition: opacity .8s; }
+#headline.show { opacity: 1; }
+#headline span { display: block; }
+#headline .yr { color: #ffd166; font-size: 1.3em; }

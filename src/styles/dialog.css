@@ -1,0 +1,18 @@
+/* edit dialog */
+dialog {
+  width: min(380px, calc(100% - 32px)); padding: 20px; color: var(--snow);
+  background: var(--panel); border: 1px solid var(--panel-line); border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(5, 10, 32, .6);
+}
+dialog:not([open]) { display: none; }
+dialog.plain { position: fixed; z-index: 9; top: 50%; left: 50%; margin: 0; transform: translate(-50%, -50%); box-shadow: 0 0 0 200vmax rgba(7, 12, 36, .55); }
+dialog::backdrop { background: rgba(7, 12, 36, .55); }
+dialog h2 { margin: 0 44px 14px 0; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+dialog label { display: block; margin: 0 0 4px 4px; font-size: 14px; color: var(--ice); }
+dialog .round { position: absolute; top: 12px; right: 12px; background: transparent; border-color: transparent; }
+#editError { min-height: 22px; margin: 6px 4px 8px; font-size: 14px; color: #ffd166; }
+#remove {
+  width: 100%; height: 44px; border-radius: 14px; font-weight: 600;
+  color: #ffc9c0; background: transparent; border: 1px solid #7d4a63;
+}
+#remove:hover { background: #3a2450; }

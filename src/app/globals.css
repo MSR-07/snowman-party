@@ -1,0 +1,27 @@
+:root {
+  --night: #0b1437;
+  --panel: #15204c;
+  --panel-line: #33417c;
+  --snow: #f4f8ff;
+  --ice: #c5d6f7;
+  --carrot: #ff9147;
+  --ink: #17204a;
+  --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", Quicksand, Nunito, "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--night); color: var(--snow);
+  font: 500 16px/1.35 var(--font);
+  -webkit-text-size-adjust: 100%;
+}
+#app { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+canvas { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; display: block; }
+.sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+button, input { font: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
