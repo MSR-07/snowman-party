@@ -73,7 +73,8 @@
     background: #22306a; border: 1px solid transparent; border-radius: 12px;
   }
   #menu button:hover { background: #2d3d80; }
-  #menu button[aria-pressed="true"] { border-color: #ffd166; }
+  #menu #soundBtn + p { margin-top: 6px; }
+  #menu button[data-mode][aria-pressed="true"] { border-color: #ffd166; }
 
   /* bottom */
   #dock {
@@ -228,6 +229,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
       </button>
       <div id="menu" hidden>
+        <button type="button" id="soundBtn" aria-pressed="true">Firework sounds: on</button>
         <p>Test mode</p>
         <button type="button" data-mode="eve">Preview New Year's Eve</button>
         <button type="button" data-mode="last15">Preview last 15 seconds</button>
@@ -465,7 +467,7 @@ function setMode(m) {
   else clockOffset = 0;
   phaseKey = '';
   updateClock();
-  document.querySelectorAll('#menu button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  document.querySelectorAll('#menu button[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
 }
 
 const wall = () => performance.now() / 1000;
@@ -793,11 +795,13 @@ function launchFirework() {
   const narrow = W < 700;
   const x = rand(W * .08, W * .92), y = rand(horizon * .16, horizon * (narrow ? .7 : .62));
   const a = pick(BULB_COLORS), b = pick(BULB_COLORS);
-  if (reduced) { emit({ kind: 'still', party: 1, x, y, r: clamp(Math.min(W, horizon) * .16, 34, 90), color: a, life: 5 }); return; }
+  if (reduced) { fireworkSound('burst', x); emit({ kind: 'still', party: 1, x, y, r: clamp(Math.min(W, horizon) * .16, 34, 90), color: a, life: 5 }); return; }
   const dur = 1;
+  fireworkSound('launch', x);
   emit({ kind: 'rocket', party: 1, x, y: horizon + 10, vy: (y - horizon - 10) / dur, life: dur, color: a, color2: b });
 }
 function burst(p) {
+  fireworkSound('burst', p.x);
   const n = W < 700 ? 34 : 54, power = clamp(Math.min(W, H) * .24, 90, 190);
   for (let i = 0; i < n; i++) {
     const ang = i / n * TAU + rand(-.05, .05), sp = power * (i % 3 === 0 ? rand(.35, .6) : rand(.85, 1.05));
@@ -887,6 +891,93 @@ function drawRestingConfetti() {
     ctx.fillRect(-4.5, -3, 9, 6); ctx.restore();
   }
 }
+
+/* ───────────────────────── firework sounds ─────────────────────────
+   Made from noise and tones, so there are no sound files. Browsers only allow sound
+   after the first tap or key press, so the audio wakes up then. */
+const SOUND_STORE = 'snowman-party.sound';
+let soundOn = true, audio = null;
+try { soundOn = localStorage.getItem(SOUND_STORE) !== 'off'; } catch (e) { /* storage blocked: sound stays on */ }
+
+function makeAudio(ac) {
+  const out = ac.createGain(), limit = ac.createDynamicsCompressor();
+  out.gain.value = 1.15;
+  limit.threshold.value = -14; limit.ratio.value = 8; limit.attack.value = .004; limit.release.value = .25;
+  // a soft ceiling: however busy the sky is, the sound rounds off below full volume
+  const trim = ac.createGain(), ceiling = ac.createWaveShaper();
+  trim.gain.value = .45;
+  ceiling.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 1.6) * .9);
+  out.connect(limit); limit.connect(trim); trim.connect(ceiling); ceiling.connect(ac.destination);
+  const rate = ac.sampleRate;
+  const buffer = (secs, fill) => { const b = ac.createBuffer(1, Math.ceil(secs * rate), rate); fill(b.getChannelData(0)); return b; };
+  const noise = buffer(2, d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
+  // crackle: tiny snaps that thin out as the sparks fade
+  const crackles = [0, 1, 2].map(() => buffer(1.5, d => {
+    for (let n = 0; n < 75; n++) {
+      const u = Math.random() ** 1.5, at = Math.floor(u * (d.length - 700)), loud = (1 - u) * rand(.25, 1), len = rand(60, 380);
+      for (let i = 0; i < len; i++) d[at + i] += (Math.random() * 2 - 1) * loud * Math.exp(-i / len * 5);
+    }
+  }));
+  return { ac, out, noise, crackles };
+}
+function placed(a, pan, level) {
+  const g = a.ac.createGain(); g.gain.value = level;
+  if (a.ac.createStereoPanner) { const p = a.ac.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(a.out); }
+  else g.connect(a.out);
+  return g;
+}
+function playLaunch(a, t, pan, level) {
+  const { ac } = a, to = placed(a, pan, level), o = ac.createOscillator(), g = ac.createGain(), top = rand(1250, 1750);
+  o.type = 'sine'; o.frequency.setValueAtTime(rand(420, 560), t); o.frequency.exponentialRampToValueAtTime(top, t + .92);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.085, t + .12); g.gain.linearRampToValueAtTime(.05, t + .7); g.gain.linearRampToValueAtTime(.0001, t + .98);
+  o.connect(g); g.connect(to); o.start(t); o.stop(t + 1);
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), h = ac.createGain();
+  n.buffer = a.noise; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(2600, t + .9);
+  h.gain.setValueAtTime(.0001, t); h.gain.linearRampToValueAtTime(.11, t + .1); h.gain.linearRampToValueAtTime(.0001, t + .95);
+  n.connect(f); f.connect(h); h.connect(to); n.start(t, rand(0, .9)); n.stop(t + 1);
+}
+function playBurst(a, t, pan, level) {
+  const { ac } = a, to = placed(a, pan, level), size = rand(.8, 1.2);
+  // the thump
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(125 / size, t); o.frequency.exponentialRampToValueAtTime(36, t + .5);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.95, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .75 * size);
+  o.connect(g); g.connect(to); o.start(t); o.stop(t + 1);
+  // the boom rolling away
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), h = ac.createGain();
+  n.buffer = a.noise; f.type = 'lowpass'; f.frequency.setValueAtTime(2200, t); f.frequency.exponentialRampToValueAtTime(160, t + .9);
+  h.gain.setValueAtTime(.0001, t); h.gain.linearRampToValueAtTime(.8, t + .01); h.gain.exponentialRampToValueAtTime(.14, t + .3); h.gain.exponentialRampToValueAtTime(.002, t + 1.35 * size);
+  n.connect(f); f.connect(h); h.connect(to); n.start(t, rand(0, .3)); n.stop(t + 1.65);
+  // the sparkle
+  const c = ac.createBufferSource(), hp = ac.createBiquadFilter(), cg = ac.createGain();
+  c.buffer = pick(a.crackles); c.playbackRate.value = rand(.85, 1.2); hp.type = 'highpass'; hp.frequency.value = 1900; cg.gain.value = 1.1;
+  c.connect(hp); hp.connect(cg); cg.connect(to); c.start(t + .2);
+}
+function wakeAudio() {
+  if (!soundOn) return;
+  try {
+    if (!audio) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; audio = makeAudio(new AC()); }
+    if (audio.ac.state !== 'running') { const r = audio.ac.resume(); if (r && r.catch) r.catch(() => {}); }
+  } catch (e) { audio = null; }
+}
+function fireworkSound(kind, x) {
+  // stay quiet while someone is speaking a name into the microphone
+  if (!soundOn || !audio || audio.ac.state !== 'running' || rec || dictating) return;
+  const pan = clamp(x / W * 2 - 1, -1, 1) * .7, level = (wall() - phaseStart < INTRO ? 1 : .4) * rand(.75, 1);
+  (kind === 'launch' ? playLaunch : playBurst)(audio, audio.ac.currentTime + .01, pan, level);
+}
+function setSound(on) {
+  soundOn = on;
+  try { localStorage.setItem(SOUND_STORE, on ? 'on' : 'off'); } catch (e) { /* only lasts for this visit */ }
+  showSound();
+  if (on) { wakeAudio(); if (audio) playBurst(audio, audio.ac.currentTime + .08, 0, .7); }
+  else if (audio) { audio.ac.close(); audio = null; }
+}
+const showSound = () => { $('soundBtn').setAttribute('aria-pressed', String(soundOn)); $('soundBtn').textContent = `Firework sounds: ${soundOn ? 'on' : 'off'}`; };
+$('soundBtn').addEventListener('click', () => setSound(!soundOn));
+for (const type of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(type, wakeAudio, true);
+document.addEventListener('visibilitychange', () => { if (audio) { if (document.hidden) audio.ac.suspend(); else wakeAudio(); } });
+showSound();
 
 /* ───────────────────────── tree lights ───────────────────────── */
 let lightLevel = 0;
@@ -1998,7 +2089,7 @@ mic.addEventListener('click', () => {
 function toggleMenu(open) { $('menu').hidden = !open; $('gear').setAttribute('aria-expanded', String(open)); }
 $('gear').addEventListener('click', () => toggleMenu($('menu').hidden));
 $('menu').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
+  const b = e.target.closest('button[data-mode]'); if (!b) return;
   setMode(b.dataset.mode); toggleMenu(false); $('gear').focus();
 });
 document.addEventListener('pointerdown', e => { if (!$('settings').contains(e.target)) toggleMenu(false); });

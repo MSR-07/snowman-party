@@ -19,7 +19,7 @@ There is room for 8 snowmen.
 
 ## New Year
 
-The countdown always runs to the next January 1 in your own time zone. On December 31 the trees light up and the snowmen put on party hats. Midnight brings fireworks and confetti, and the party lasts all through January 1.
+The countdown always runs to the next January 1 in your own time zone. On December 31 the trees light up and the snowmen put on party hats. Midnight brings fireworks and confetti, and the party lasts all through January 1. The fireworks have sound, which you can turn off in the settings button.
 
 To see it early, open the settings button at the top right and choose **Preview last 15 seconds**.
 
