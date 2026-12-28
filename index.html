@@ -1883,8 +1883,25 @@ if (Speech) {
   let rec = null;
   mic.hidden = false;
   const stop = () => { rec = null; mic.setAttribute('aria-pressed', 'false'); $('callIn').placeholder = 'Call a name'; };
-  mic.addEventListener('click', () => {
-    if (rec) { rec.stop(); return; }
+  // the browser only says "not allowed", so find out who is blocking and how to fix it
+  const explainBlock = async retried => {
+    let problem = null, state = '';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+    } catch (err) { problem = err || {}; }
+    if (!problem) {
+      if (!retried) { if (!rec && !craft) listen(true); return; }   // allowed just now: carry on listening
+      say('This browser won’t allow voice calling here. Try Chrome or Safari, or type a name.', 9);
+      return;
+    }
+    try { state = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (err) { /* not every browser can tell */ }
+    say(problem.name === 'NotFoundError' ? 'No microphone was found. Plug one in, or type a name.'
+      : /system/i.test(problem.message || '') ? 'Your computer is blocking the microphone for this browser. Allow it in your system’s privacy settings, then restart the browser.'
+      : state === 'prompt' ? 'Click the microphone again and choose “Allow” when the browser asks.'
+      : 'The microphone is blocked for this page. Click the icon beside the web address, allow Microphone, then reload.', 9);
+  };
+  const listen = retried => {
     const r = rec = new Speech();
     r.lang = /^en/i.test(navigator.language) ? navigator.language : 'en-US';
     r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
@@ -1898,14 +1915,17 @@ if (Speech) {
     };
     r.onerror = e => {
       if (e.error === 'aborted') return;
-      say(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is blocked. You can still type a name.'
+      if (e.error === 'not-allowed') { explainBlock(retried === true); return; }
+      say(e.error === 'service-not-allowed' ? 'Voice calling is turned off on this device. On Apple devices, turn on Siri or Dictation, or type a name.'
+        : e.error === 'network' ? 'Voice calling needs an internet connection. You can still type a name.'
         : e.error === 'no-speech' ? 'I didn’t hear a name. Try again, or type it.'
         : 'The microphone isn’t working right now. You can still type a name.');
     };
     r.onend = () => { if (rec === r) stop(); };
     try { r.start(); mic.setAttribute('aria-pressed', 'true'); $('callIn').placeholder = 'Listening…'; }
     catch (err) { stop(); say('The microphone isn’t working right now. You can still type a name.'); }
-  });
+  };
+  mic.addEventListener('click', () => { if (rec) rec.stop(); else listen(); });
 }
 
 /* ───────────────────────── settings menu ───────────────────────── */
